@@ -1,0 +1,13 @@
+.venv/
+data/
+tests/
+.pytest_cache/
+.ruff_cache/
+__pycache__/
+*.pyc
+.git/
+.github/
+.env
+.env.*
+SECRETS.local.txt
+dev_server.py

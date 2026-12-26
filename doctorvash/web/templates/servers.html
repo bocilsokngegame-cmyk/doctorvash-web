@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="container" style="padding:48px 24px 80px;">
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px;margin-bottom:28px;">
+    <div>
+      <span class="badge" style="margin-bottom:10px;">Meja Resepsionis • Pilih Kediaman</span>
+      <h1 style="font-size:2.5rem;margin:0;">Kediaman yang Anda Kelola</h1>
+      <p style="color:var(--text-silver);margin:6px 0 0;">
+        Tuan/Nyonya <strong>{{ session.username }}</strong>, pilih server tujuan untuk menata aturan dan estetika pelayanan.
+      </p>
+    </div>
+    <a href="/redeem" class="btn">🗝️ Tukar Kode Royal Suite</a>
+  </div>
+
+  {% if not servers %}
+    <div class="card" style="text-align:center;padding:48px 24px;">
+      <h3 style="font-size:1.6rem;margin:0 0 8px;">Belum Ada Kediaman Ditemukan</h3>
+      <p style="color:var(--text-silver);max-width:480px;margin:0 auto 20px;">
+        Akun Discord Anda belum memiliki izin <em>Administrator</em> atau <em>Manage Server</em> pada server mana pun.
+      </p>
+      <a href="{{ bot_invite_url }}" target="_blank" rel="noopener" class="btn btn-primary">Undang doctorvash Sekarang</a>
+    </div>
+  {% else %}
+    <div class="grid-3">
+      {% for srv in servers %}
+        <div class="{{ 'card-royal' if srv.is_premium else 'card' }}" style="display:flex;flex-direction:column;justify-content:space-between;gap:18px;">
+          <div style="display:flex;align-items:center;gap:14px;">
+            {% if srv.icon_url %}
+              <img src="{{ srv.icon_url }}" alt="{{ srv.name }}" style="width:54px;height:54px;border-radius:50%;border:1px solid var(--border-hairline);object-fit:cover;" />
+            {% else %}
+              <div style="width:54px;height:54px;border-radius:50%;background:var(--surface-graphite);border:1px solid var(--border-hairline);display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:1.4rem;font-weight:700;">
+                {{ srv.name[:2]|upper }}
+              </div>
+            {% endif %}
+            <div>
+              <h3 style="font-size:1.35rem;margin:0;">{{ srv.name }}</h3>
+              <span class="font-mono" style="font-size:0.74rem;color:var(--text-silver);">{{ srv.id }}</span>
+            </div>
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+            {% if srv.is_premium %}
+              <span class="badge badge-royal">⚜️ Royal Suite</span>
+            {% else %}
+              <span class="badge">Standard</span>
+            {% endif %}
+
+            {% if srv.bot_present %}
+              <a href="/dashboard/{{ srv.id }}" class="btn btn-primary btn-sm">Kelola Kediaman →</a>
+            {% else %}
+              <a href="{{ bot_invite_url }}&guild_id={{ srv.id }}" target="_blank" rel="noopener" class="btn btn-sm">Undang Bot</a>
+            {% endif %}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

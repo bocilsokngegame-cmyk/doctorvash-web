@@ -1,0 +1,718 @@
+{% extends "base.html" %}
+{% block content %}
+<div
+  id="dashboard-root"
+  class="container"
+  data-guild-id="{{ cfg.id }}"
+  data-guild-name="{{ cfg.name or guild.name }}"
+  data-is-premium="{{ 'true' if is_premium else 'false' }}"
+>
+  <div class="dash-shell">
+    <!-- Sidebar -->
+    <aside class="dash-sidebar">
+      <div style="padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid var(--border-hairline);">
+        <div style="font-family:'Cormorant Garamond',serif;font-size:1.35rem;font-weight:700;">
+          {{ cfg.name or guild.name }}
+        </div>
+        <div style="margin-top:6px;">
+          {% if is_premium %}
+            <span class="badge badge-royal">⚜️ Royal Suite</span>
+          {% else %}
+            <span class="badge">Standard</span>
+          {% endif %}
+        </div>
+      </div>
+
+      <button type="button" class="dash-nav-btn {% if active_tab == 'overview' %}active{% endif %}" data-tab="overview">
+        <span>Meja Utama</span><span>🕯️</span>
+      </button>
+      <button type="button" class="dash-nav-btn {% if active_tab == 'welcome' %}active{% endif %}" data-tab="welcome">
+        <span>Sambutan &amp; Kartu</span><span>⚜️</span>
+      </button>
+      <button type="button" class="dash-nav-btn {% if active_tab == 'roles' %}active{% endif %}" data-tab="roles">
+        <span>Panel Lencana</span><span>🎩</span>
+      </button>
+      <button type="button" class="dash-nav-btn {% if active_tab == 'dm' %}active{% endif %}" data-tab="dm">
+        <span>Layanan DM</span><span>✉️</span>
+      </button>
+      <button type="button" class="dash-nav-btn {% if active_tab == 'moderation' %}active{% endif %}" data-tab="moderation">
+        <span>Tata Tertib &amp; Log</span><span>🗝️</span>
+      </button>
+      <button type="button" class="dash-nav-btn {% if active_tab == 'utility' %}active{% endif %}" data-tab="utility">
+        <span>Tingkat, Ekonomi &amp; Feed</span><span>✨</span>
+      </button>
+
+      <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--border-hairline);">
+        <a href="/redeem" class="btn btn-sm" style="width:100%;">🗝️ Portal Royal Suite</a>
+      </div>
+    </aside>
+
+    <!-- Main Panels -->
+    <div>
+      <!-- 1. MEJA UTAMA (OVERVIEW) -->
+      <section id="tab-overview" class="tab-panel {% if active_tab == 'overview' %}active{% endif %}">
+        <div class="card" style="margin-bottom:20px;">
+          <span class="badge" style="margin-bottom:10px;">Meja Utama • Overview</span>
+          <h1 style="font-size:2.2rem;margin:0 0 8px;">Selamat Datang di Ruang Kontrol, Tuan/Nyonya</h1>
+          <p style="color:var(--text-silver);margin:0;">
+            Atur seluruh tata laksana pelayanan <strong>doctorvash</strong> untuk kediaman <strong>{{ cfg.name or guild.name }}</strong>.
+          </p>
+        </div>
+
+        <div class="grid-3" style="margin-bottom:20px;">
+          <div class="card">
+            <div style="color:var(--text-silver);font-size:0.8rem;">STATUS LANGGANAN</div>
+            <div style="font-family:'Cormorant Garamond',serif;font-size:1.7rem;font-weight:700;margin-top:6px;">
+              {{ "⚜️ Royal Suite" if is_premium else "Standard" }}
+            </div>
+            <div style="color:var(--text-silver);font-size:0.82rem;margin-top:4px;">
+              {% if is_premium %}
+                {% if cfg.premium_expires_at %}Aktif hingga {{ cfg.premium_expires_at.strftime('%d %b %Y') }}{% else %}Masa Aktif Lifetime (Abadi){% endif %}
+              {% else %}
+                <a href="/redeem" style="text-decoration:underline;">Aktifkan Kunci Emas →</a>
+              {% endif %}
+            </div>
+          </div>
+          <div class="card">
+            <div style="color:var(--text-silver);font-size:0.8rem;">PANEL LENCANA AKTIF</div>
+            <div style="font-family:'Cormorant Garamond',serif;font-size:1.7rem;font-weight:700;margin-top:6px;">
+              {{ panels|length }} {% if not is_premium %}<span style="font-size:0.95rem;color:var(--text-silver);">/ 5</span>{% endif %}
+            </div>
+            <div style="color:var(--text-silver);font-size:0.82rem;margin-top:4px;">Reaction, Button &amp; Dropdown</div>
+          </div>
+          <div class="card">
+            <div style="color:var(--text-silver);font-size:0.8rem;">PERINTAH KUSTOM &amp; FEED</div>
+            <div style="font-family:'Cormorant Garamond',serif;font-size:1.7rem;font-weight:700;margin-top:6px;">
+              {{ custom_cmds|length }} Cmd • {{ feeds|length }} Feed
+            </div>
+            <div style="color:var(--text-silver);font-size:0.82rem;margin-top:4px;">Prefix saat ini: <code>{{ cfg.prefix }}</code></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="font-size:1.5rem;margin:0 0 14px;">Pengaturan Umum Kediaman</h3>
+          <div class="form-grid">
+            <div class="field">
+              <label for="cfg-prefix">Prefix Perintah Klasik</label>
+              <input id="cfg-prefix" type="text" maxlength="4" value="{{ cfg.prefix }}" data-config-field="prefix" />
+              <span class="hint">Digunakan untuk Custom Commands (misal: <code>!aturan</code>).</span>
+            </div>
+            <div class="field">
+              <label for="cfg-currency">Nama Mata Uang Ekonomi</label>
+              <input id="cfg-currency" type="text" value="{{ cfg.currency_name }}" data-config-field="currency_name" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. EDITOR SAMBUTAN & KARTU (SPLIT-SCREEN) -->
+      <section id="tab-welcome" class="tab-panel {% if active_tab == 'welcome' %}active{% endif %}">
+        <div class="split-editor">
+          <div class="card">
+            <span class="badge" style="margin-bottom:10px;">Editor Sambutan &amp; Kartu</span>
+            <h2 style="font-size:1.85rem;margin:0 0 16px;">Penyambutan Tamu Kehormatan</h2>
+
+            <div class="toggle-row">
+              <div><strong>Aktifkan Sambutan Kedatangan</strong><div class="hint">Kirim pesan &amp; kartu saat tamu tiba.</div></div>
+              <input type="checkbox" {% if cfg.welcome_enabled %}checked{% endif %} data-config-field="welcome_enabled" />
+            </div>
+            <div class="toggle-row">
+              <div><strong>Sertakan Bingkai Embed</strong></div>
+              <input type="checkbox" {% if cfg.welcome_use_embed %}checked{% endif %} data-config-field="welcome_use_embed" />
+            </div>
+            <div class="toggle-row">
+              <div><strong>Sertakan Kartu Gambar PNG</strong></div>
+              <input type="checkbox" {% if cfg.welcome_use_card %}checked{% endif %} data-config-field="welcome_use_card" />
+            </div>
+
+            <div class="field">
+              <label for="welcome_channel_id">Saluran Sambutan</label>
+              <select id="welcome_channel_id" data-config-field="welcome_channel_id">
+                <option value="">-- Pilih Saluran --</option>
+                {% for ch in channels %}
+                  <option value="{{ ch.id }}" {% if cfg.welcome_channel_id == ch.id %}selected{% endif %}>#{{ ch.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="welcome_message">Teks Pesan Sambutan</label>
+              <textarea id="welcome_message" rows="3" data-config-field="welcome_message" data-preview="welcome">{{ cfg.welcome_message }}</textarea>
+              <div class="var-bar">
+                <button type="button" class="var-chip" data-target="welcome_message" data-token="{user}">{user}</button>
+                <button type="button" class="var-chip" data-target="welcome_message" data-token="{mention}">{mention}</button>
+                <button type="button" class="var-chip" data-target="welcome_message" data-token="{server}">{server}</button>
+                <button type="button" class="var-chip" data-target="welcome_message" data-token="{membercount}">{membercount}</button>
+                <button type="button" class="var-chip" data-target="welcome_message" data-token="{inviter}">{inviter}</button>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="welcome_card_title">Judul Kartu Gambar</label>
+                <input id="welcome_card_title" type="text" value="{{ cfg.welcome_card_title }}" data-config-field="welcome_card_title" data-preview="welcome" />
+              </div>
+              <div class="field">
+                <label for="welcome_card_subtitle">Subjudul Kartu Gambar</label>
+                <input id="welcome_card_subtitle" type="text" value="{{ cfg.welcome_card_subtitle }}" data-config-field="welcome_card_subtitle" data-preview="welcome" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="welcome_bg_url">Latar Belakang Kartu (URL atau Unggah Berkas)</label>
+              <input id="welcome_bg_url" type="text" placeholder="Kosongkan untuk latar Noir Obsidian default" value="{{ cfg.welcome_bg_url or '' }}" data-config-field="welcome_bg_url" data-preview="welcome" />
+              <div style="margin-top:8px;">
+                <input id="welcome-bg-upload" type="file" accept=".png,.jpg,.jpeg,.webp" style="font-size:0.82rem;color:var(--text-silver);" />
+              </div>
+            </div>
+
+            <hr style="border:none;border-top:1px solid var(--border-hairline);margin:20px 0;" />
+
+            {% if not is_premium %}
+              <div class="royal-lock-box">
+                <span class="badge badge-royal" style="margin-bottom:8px;">⚜️ Royal Suite Eksklusif</span>
+                <p style="margin:0 0 10px;font-size:0.86rem;color:var(--text-silver);">
+                  Keistimewaan ini dikhususkan bagi pemegang kunci Royal Suite. Tukarkan kode Anda atau hubungi pemilik melalui Discord.
+                </p>
+                <a href="/redeem" class="btn btn-sm btn-primary">Buka Kunci Royal Suite</a>
+              </div>
+            {% endif %}
+
+            <div style="{% if not is_premium %}opacity:0.45;pointer-events:none;{% endif %}">
+              <div class="field">
+                <label for="welcome_font_family">Jenis Font Kartu (Royal Suite)</label>
+                <select id="welcome_font_family" data-config-field="welcome_font_family" data-preview="welcome">
+                  <option value="serif" {% if cfg.welcome_font_family == 'serif' %}selected{% endif %}>Serif Klasik (Garamond / Georgia)</option>
+                  <option value="calligraphy" {% if cfg.welcome_font_family == 'calligraphy' %}selected{% endif %}>Kaligrafi Elegan</option>
+                  <option value="modern" {% if cfg.welcome_font_family == 'modern' %}selected{% endif %}>Modern Sans</option>
+                </select>
+              </div>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="welcome_text_color">Warna Teks Kartu</label>
+                  <input id="welcome_text_color" type="color" value="{{ cfg.welcome_text_color }}" data-config-field="welcome_text_color" data-preview="welcome" />
+                </div>
+                <div class="field">
+                  <label for="welcome_frame_color">Warna Bingkai Avatar &amp; Kartu</label>
+                  <input id="welcome_frame_color" type="color" value="{{ cfg.welcome_frame_color }}" data-config-field="welcome_frame_color" data-preview="welcome" />
+                </div>
+                <div class="field">
+                  <label for="embed_accent_color">Garis Samping Embed</label>
+                  <input id="embed_accent_color" type="color" value="{{ cfg.embed_accent_color }}" data-config-field="embed_accent_color" data-preview="welcome" />
+                </div>
+                <div class="field">
+                  <label for="message_accent_color">Aksen Warna Pesan</label>
+                  <input id="message_accent_color" type="color" value="{{ cfg.message_accent_color }}" data-config-field="message_accent_color" />
+                </div>
+              </div>
+            </div>
+
+            <hr style="border:none;border-top:1px solid var(--border-hairline);margin:20px 0;" />
+            <h3 style="font-size:1.4rem;margin:0 0 12px;">Pengaturan Perpisahan (Goodbye)</h3>
+            <div class="toggle-row">
+              <div><strong>Aktifkan Pesan Perpisahan</strong></div>
+              <input type="checkbox" {% if cfg.goodbye_enabled %}checked{% endif %} data-config-field="goodbye_enabled" />
+            </div>
+            <div class="toggle-row">
+              <div><strong>Sertakan Kartu Perpisahan PNG</strong></div>
+              <input type="checkbox" {% if cfg.goodbye_use_card %}checked{% endif %} data-config-field="goodbye_use_card" />
+            </div>
+            <div class="field">
+              <label for="goodbye_channel_id">Saluran Perpisahan</label>
+              <select id="goodbye_channel_id" data-config-field="goodbye_channel_id">
+                <option value="">-- Pilih Saluran --</option>
+                {% for ch in channels %}
+                  <option value="{{ ch.id }}" {% if cfg.goodbye_channel_id == ch.id %}selected{% endif %}>#{{ ch.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="field">
+              <label for="goodbye_message">Teks Perpisahan</label>
+              <textarea id="goodbye_message" rows="2" data-config-field="goodbye_message">{{ cfg.goodbye_message }}</textarea>
+            </div>
+          </div>
+
+          <!-- Right: Live Discord Dark-Mode & PNG Card Preview -->
+          <div class="discord-preview-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+              <span class="font-mono" style="font-size:0.72rem;color:#B5BAC1;">LIVE PREVIEW • DISCORD DARK MODE</span>
+              <span class="badge">{{ "⚜️ Royal Suite" if is_premium else "Standard" }}</span>
+            </div>
+
+            <div class="discord-msg-header">
+              <div class="discord-bot-avatar">DV</div>
+              <div>
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <strong style="color:#FFF;">doctorvash</strong>
+                  <span class="discord-app-tag">APP</span>
+                  <span style="font-size:0.72rem;color:#949BA4;">Hari ini pukul 19:00</span>
+                </div>
+                <div style="font-size:0.84rem;color:#949BA4;">@Tamu Terhormat</div>
+              </div>
+            </div>
+
+            <div id="discord-live-embed" class="discord-embed-card" style="border-left-color: {{ cfg.embed_accent_color if is_premium else '#E5E5E5' }};">
+              <div style="font-weight:700;color:#FFF;margin-bottom:6px;">🕯️ Selamat Datang di {{ cfg.name or guild.name }}</div>
+              <div id="discord-live-message" style="font-size:0.88rem;line-height:1.5;color:#DBDEE1;"></div>
+              <img
+                id="welcome-card-preview-img"
+                class="preview-card-img"
+                src="/api/guilds/{{ cfg.id }}/preview/welcome.png"
+                alt="Live Welcome Card Preview"
+              />
+              <div style="font-size:0.72rem;color:#949BA4;margin-top:10px;">
+                {{ "⚜️ doctorvash • Royal Suite Concierge" if is_premium else "🕯️ doctorvash • Pelayan Kediaman" }}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. PANEL LENCANA (ROLE MANAGER) -->
+      <section id="tab-roles" class="tab-panel {% if active_tab == 'roles' %}active{% endif %}">
+        <div class="card" style="margin-bottom:20px;">
+          <span class="badge" style="margin-bottom:10px;">Panel Lencana • Role Manager</span>
+          <h2 style="font-size:1.85rem;margin:0 0 14px;">Auto-Role &amp; Role Persistence (Sticky Roles)</h2>
+          <div class="toggle-row">
+            <div><strong>Aktifkan Auto-Role Otomatis</strong><div class="hint">Sematkan lencana saat Tamu atau Bot baru bergabung.</div></div>
+            <input type="checkbox" {% if cfg.auto_role_enabled %}checked{% endif %} data-config-field="auto_role_enabled" />
+          </div>
+          <div class="toggle-row">
+            <div><strong>Role Persistence (Sticky Roles)</strong><div class="hint">Kembalikan lencana anggota secara otomatis saat kembali ke server.</div></div>
+            <input type="checkbox" {% if cfg.sticky_roles_enabled %}checked{% endif %} data-config-field="sticky_roles_enabled" />
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label>Auto-Role Tamu (Manusia)</label>
+              <select multiple data-config-field="auto_role_human_ids" data-multi-select="true" style="height:105px;">
+                {% for r in roles %}
+                  <option value="{{ r.id }}" {% if r.id in human_autoroles %}selected{% endif %}>@{{ r.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="field">
+              <label>Auto-Role Pelayan Otomatis (Bot)</label>
+              <select multiple data-config-field="auto_role_bot_ids" data-multi-select="true" style="height:105px;">
+                {% for r in roles %}
+                  <option value="{{ r.id }}" {% if r.id in bot_autoroles %}selected{% endif %}>@{{ r.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+          <div class="field" style="max-width:260px;">
+            <label for="auto_role_delay_sec">Jeda Waktu Auto-Role (detik)</label>
+            <input id="auto_role_delay_sec" type="number" min="0" max="300" value="{{ cfg.auto_role_delay_sec }}" data-config-field="auto_role_delay_sec" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3 style="font-size:1.45rem;margin:0 0 12px;">Rancang Panel Lencana Baru</h3>
+            <form id="form-create-panel">
+              <div class="field">
+                <label for="panel-title">Judul Panel</label>
+                <input id="panel-title" type="text" required placeholder="Pemilihan Lencana Minat" />
+              </div>
+              <div class="field">
+                <label for="panel-desc">Deskripsi Panel</label>
+                <input id="panel-desc" type="text" value="Pilih lencana kehormatan Anda di bawah ini." />
+              </div>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="panel-ui-type">Tipe Antarmuka</label>
+                  <select id="panel-ui-type">
+                    <option value="BUTTON">Tombol (Button)</option>
+                    <option value="DROPDOWN">Menu Dropdown</option>
+                    <option value="EMOJI">Reaksi Emoji</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="panel-mode">Mode Pemilihan</label>
+                  <select id="panel-mode">
+                    <option value="NORMAL">Normal (Bebas Pilih)</option>
+                    <option value="VERIFY">Verifikasi (Ambil Saja)</option>
+                    <option value="UNIQUE" {% if not is_premium %}disabled{% endif %}>Unik (1 Role — ⚜️ Royal Suite)</option>
+                    <option value="DROP" {% if not is_premium %}disabled{% endif %}>Drop (Lepas Saja — ⚜️ Royal Suite)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="panel-channel-id">Saluran Tujuan</label>
+                  <select id="panel-channel-id">
+                    {% for ch in channels %}
+                      <option value="{{ ch.id }}">#{{ ch.name }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="panel-role-id">Lencana (Role)</label>
+                  <select id="panel-role-id">
+                    {% for r in roles %}
+                      <option value="{{ r.id }}">{{ r.name }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+              </div>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="panel-item-label">Label Tombol</label>
+                  <input id="panel-item-label" type="text" placeholder="Tamu Kehormatan" />
+                </div>
+                <div class="field">
+                  <label for="panel-item-emoji">Emoji (Opsional)</label>
+                  <input id="panel-item-emoji" type="text" placeholder="⚜️" />
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary">Simpan Panel Lencana</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3 style="font-size:1.45rem;margin:0 0 12px;">Daftar Panel Lencana</h3>
+            {% if not panels %}
+              <p style="color:var(--text-silver);font-size:0.9rem;">
+                Belum ada lencana yang disiapkan. Tekan tombol simpan di sebelah kiri untuk merancang panel pertama Anda.
+              </p>
+            {% else %}
+              {% for p in panels %}
+                <div style="border:1px solid var(--border-hairline);border-radius:8px;padding:12px 14px;margin-bottom:10px;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                    <strong>{{ p.title }}</strong>
+                    <span class="badge">{{ p.ui_type }} • {{ p.mode }}</span>
+                  </div>
+                  <div style="font-size:0.82rem;color:var(--text-silver);margin:6px 0 10px;">
+                    {{ p.items|length }} lencana terhubung
+                  </div>
+                  <div style="display:flex;gap:8px;">
+                    <button type="button" class="btn btn-sm" data-publish-panel="{{ p.id }}">Kirim ke Discord</button>
+                    <button type="button" class="btn btn-sm btn-danger" data-delete-panel="{{ p.id }}">Hapus</button>
+                  </div>
+                </div>
+              {% endfor %}
+            {% endif %}
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. LAYANAN DM CONCIERGE -->
+      <section id="tab-dm" class="tab-panel {% if active_tab == 'dm' %}active{% endif %}">
+        <div class="grid-2" style="margin-bottom:20px;">
+          <div class="card">
+            <span class="badge" style="margin-bottom:10px;">Welcome DM &amp; Notifikasi</span>
+            <h2 style="font-size:1.75rem;margin:0 0 14px;">Surat Penyambutan Pribadi</h2>
+            <div class="toggle-row">
+              <div><strong>Aktifkan Welcome DM</strong><div class="hint">Kirim pesan pribadi puitis saat tamu baru masuk.</div></div>
+              <input type="checkbox" {% if cfg.welcome_dm_enabled %}checked{% endif %} data-config-field="welcome_dm_enabled" />
+            </div>
+            <div class="toggle-row" style="{% if not is_premium %}opacity:0.5;{% endif %}">
+              <div><strong>Welcome DM Ber-Embed (Royal Suite)</strong></div>
+              <input type="checkbox" {% if cfg.welcome_dm_use_embed %}checked{% endif %} {% if not is_premium %}disabled{% endif %} data-config-field="welcome_dm_use_embed" />
+            </div>
+            <div class="toggle-row">
+              <div><strong>Notifikasi DM Moderasi &amp; Hadiah Level</strong></div>
+              <input type="checkbox" {% if cfg.mod_dm_enabled %}checked{% endif %} data-config-field="mod_dm_enabled" />
+            </div>
+            <div class="field">
+              <label for="welcome_dm_title">Judul Welcome DM</label>
+              <input id="welcome_dm_title" type="text" value="{{ cfg.welcome_dm_title }}" data-config-field="welcome_dm_title" />
+            </div>
+            <div class="field">
+              <label for="welcome_dm_content">Isi Surat Welcome DM</label>
+              <textarea id="welcome_dm_content" rows="4" data-config-field="welcome_dm_content">{{ cfg.welcome_dm_content }}</textarea>
+            </div>
+          </div>
+
+          <div class="card">
+            <span class="badge badge-royal" style="margin-bottom:10px;">⚜️ Custom Concierge DM</span>
+            <h2 style="font-size:1.75rem;margin:0 0 14px;">Kirim Surat Resmi ke Profil Tamu</h2>
+            {% if not is_premium %}
+              <div class="royal-lock-box">
+                <p style="margin:0 0 10px;font-size:0.86rem;color:var(--text-silver);">
+                  Keistimewaan ini dikhususkan bagi pemegang kunci Royal Suite. Tukarkan kode Anda atau hubungi pemilik melalui Discord.
+                </p>
+                <a href="/redeem" class="btn btn-sm btn-primary">Aktifkan Royal Suite</a>
+              </div>
+            {% endif %}
+            <form id="form-send-dm" style="{% if not is_premium %}opacity:0.45;pointer-events:none;{% endif %}">
+              <div class="field">
+                <label for="dm-recipient-id">Discord User ID Penerima</label>
+                <input id="dm-recipient-id" type="text" required placeholder="Contoh: 123456789012345678" />
+              </div>
+              <div class="field">
+                <label for="dm-title">Judul Surat Resmi</label>
+                <input id="dm-title" type="text" value="Surat Resmi dari Pengurus Kediaman" />
+              </div>
+              <div class="field">
+                <label for="dm-content">Isi Surat</label>
+                <textarea id="dm-content" rows="4" required placeholder="Salam hormat, Tuan/Nyonya..."></textarea>
+              </div>
+              <div class="toggle-row">
+                <div><strong>Format Embed Concierge</strong></div>
+                <input id="dm-use-embed" type="checkbox" checked />
+              </div>
+              <button type="submit" class="btn btn-primary">Kirim Surat Concierge</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="font-size:1.45rem;margin:0 0 12px;">Riwayat Pengiriman Surat (Audit Log)</h3>
+          {% if not dm_logs %}
+            <p style="color:var(--text-silver);margin:0;">Belum ada catatan surat DM concierge.</p>
+          {% else %}
+            <table class="noir-table">
+              <thead>
+                <tr>
+                  <th>Waktu</th>
+                  <th>Pengirim</th>
+                  <th>Penerima</th>
+                  <th>Sumber</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for log in dm_logs %}
+                  <tr>
+                    <td class="font-mono" style="font-size:0.78rem;">{{ log.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                    <td>{{ log.sender_tag }}</td>
+                    <td class="font-mono">{{ log.recipient_id }}</td>
+                    <td><span class="badge">{{ log.source }}</span></td>
+                    <td><span class="badge">{{ log.status }}</span></td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          {% endif %}
+        </div>
+      </section>
+
+      <!-- 5. TATA TERTIB & CATATAN -->
+      <section id="tab-moderation" class="tab-panel {% if active_tab == 'moderation' %}active{% endif %}">
+        <div class="grid-2">
+          <div class="card">
+            <span class="badge" style="margin-bottom:10px;">Auto-Moderation</span>
+            <h2 style="font-size:1.75rem;margin:0 0 14px;">Tata Tertib Otomatis</h2>
+            <div class="toggle-row"><div><strong>Aktifkan Auto-Mod</strong></div><input type="checkbox" {% if cfg.automod_enabled %}checked{% endif %} data-config-field="automod_enabled" /></div>
+            <div class="toggle-row"><div><strong>Anti-Spam (Burst)</strong></div><input type="checkbox" {% if cfg.anti_spam %}checked{% endif %} data-config-field="anti_spam" /></div>
+            <div class="toggle-row"><div><strong>Anti-Link Eksternal</strong></div><input type="checkbox" {% if cfg.anti_link %}checked{% endif %} data-config-field="anti_link" /></div>
+            <div class="toggle-row"><div><strong>Anti-Undangan Server (Anti-Invite)</strong></div><input type="checkbox" {% if cfg.anti_invite %}checked{% endif %} data-config-field="anti_invite" /></div>
+            <div class="toggle-row"><div><strong>Anti-Huruf Kapital Berlebih</strong></div><input type="checkbox" {% if cfg.anti_caps %}checked{% endif %} data-config-field="anti_caps" /></div>
+            <div class="toggle-row"><div><strong>Anti-Mass Mention</strong></div><input type="checkbox" {% if cfg.anti_mass_mention %}checked{% endif %} data-config-field="anti_mass_mention" /></div>
+
+            <div class="field" style="margin-top:14px;">
+              <label for="bad_words_csv">Daftar Kata Terlarang (pisahkan koma)</label>
+              <input id="bad_words_csv" type="text" value="{{ bad_words_csv }}" data-config-field="bad_words_csv" placeholder="kasar1, kasar2" />
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <label for="warn_threshold">Batas Warn Eskalasi</label>
+                <input id="warn_threshold" type="number" min="1" max="20" value="{{ cfg.warn_threshold }}" data-config-field="warn_threshold" />
+              </div>
+              <div class="field">
+                <label for="warn_action">Tindakan Eskalasi</label>
+                <select id="warn_action" data-config-field="warn_action">
+                  <option value="TIMEOUT" {% if cfg.warn_action == 'TIMEOUT' %}selected{% endif %}>Timeout (Redupkan Suara)</option>
+                  <option value="KICK" {% if cfg.warn_action == 'KICK' %}selected{% endif %}>Kick (Antar Keluar)</option>
+                  <option value="BAN" {% if cfg.warn_action == 'BAN' %}selected{% endif %}>Ban</option>
+                  <option value="NONE" {% if cfg.warn_action == 'NONE' %}selected{% endif %}>Tidak Ada</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="{% if not is_premium %}opacity:0.45;pointer-events:none;{% endif %}">
+              <div class="toggle-row">
+                <div><strong>Proteksi Anti-Raid (⚜️ Royal Suite)</strong></div>
+                <input type="checkbox" {% if cfg.anti_raid_enabled %}checked{% endif %} data-config-field="anti_raid_enabled" />
+              </div>
+              <div class="field">
+                <label for="regex_lines">Filter Regex Lanjutan (1 pola per baris • Royal Suite)</label>
+                <textarea id="regex_lines" rows="3" data-config-field="regex_lines" class="font-mono">{{ regex_lines }}</textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <span class="badge" style="margin-bottom:10px;">Audit Logging</span>
+            <h2 style="font-size:1.75rem;margin:0 0 14px;">Pemetaan Saluran Catatan</h2>
+            <div class="toggle-row">
+              <div><strong>Aktifkan Audit Logging</strong></div>
+              <input type="checkbox" {% if cfg.logging_enabled %}checked{% endif %} data-config-field="logging_enabled" />
+            </div>
+            {% for field_key, label in [
+              ('msg_log_channel_id', 'Log Pesan Dihapus & Diedit'),
+              ('member_log_channel_id', 'Log Tamu Masuk & Keluar'),
+              ('mod_log_channel_id', 'Log Tindakan Moderasi'),
+              ('role_log_channel_id', 'Log Perubahan Lencana (Role)'),
+              ('channel_log_channel_id', 'Log Perubahan Saluran'),
+              ('voice_log_channel_id', 'Log Aktivitas Ruang Suara')
+            ] %}
+              <div class="field">
+                <label for="{{ field_key }}">{{ label }}</label>
+                <select id="{{ field_key }}" data-config-field="{{ field_key }}">
+                  <option value="">-- Nonaktif --</option>
+                  {% for ch in channels %}
+                    <option value="{{ ch.id }}" {% if cfg[field_key] == ch.id %}selected{% endif %}>#{{ ch.name }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. TINGKAT, EKONOMI & UTILITAS -->
+      <section id="tab-utility" class="tab-panel {% if active_tab == 'utility' %}active{% endif %}">
+        <div class="grid-2" style="margin-bottom:20px;">
+          <div class="card">
+            <span class="badge" style="margin-bottom:10px;">Leveling &amp; Rank Card</span>
+            <h2 style="font-size:1.75rem;margin:0 0 14px;">Derajat &amp; Desain Rank Card</h2>
+            <div class="toggle-row"><div><strong>Aktifkan Sistem XP &amp; Level</strong></div><input type="checkbox" {% if cfg.leveling_enabled %}checked{% endif %} data-config-field="leveling_enabled" /></div>
+            <div class="toggle-row"><div><strong>XP Ruang Suara (Voice XP)</strong></div><input type="checkbox" {% if cfg.voice_xp_enabled %}checked{% endif %} data-config-field="voice_xp_enabled" /></div>
+            <div class="form-grid">
+              <div class="field"><label>XP Minimum</label><input type="number" value="{{ cfg.xp_min }}" data-config-field="xp_min" /></div>
+              <div class="field"><label>XP Maksimum</label><input type="number" value="{{ cfg.xp_max }}" data-config-field="xp_max" /></div>
+            </div>
+
+            <div style="{% if not is_premium %}opacity:0.45;pointer-events:none;{% endif %}">
+              <div class="form-grid">
+                <div class="field">
+                  <label for="rank_font_family">Font Rank Card (Royal Suite)</label>
+                  <select id="rank_font_family" data-config-field="rank_font_family" data-preview="rank">
+                    <option value="serif" {% if cfg.rank_font_family == 'serif' %}selected{% endif %}>Serif Klasik</option>
+                    <option value="calligraphy" {% if cfg.rank_font_family == 'calligraphy' %}selected{% endif %}>Kaligrafi</option>
+                    <option value="modern" {% if cfg.rank_font_family == 'modern' %}selected{% endif %}>Modern</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="rank_accent_color">Aksen Warna Rank Card</label>
+                  <input id="rank_accent_color" type="color" value="{{ cfg.rank_accent_color }}" data-config-field="rank_accent_color" data-preview="rank" />
+                </div>
+              </div>
+            </div>
+
+            <img id="rank-card-preview-img" src="/api/guilds/{{ cfg.id }}/preview/rank.png" alt="Preview Rank Card" style="width:100%;border-radius:8px;border:1px solid var(--border-hairline);margin-top:8px;" />
+          </div>
+
+          <div class="card">
+            <span class="badge" style="margin-bottom:10px;">Starboard &amp; Role Rewards</span>
+            <h2 style="font-size:1.75rem;margin:0 0 14px;">Papan Bintang &amp; Hadiah Level</h2>
+            <div class="toggle-row"><div><strong>Aktifkan Starboard (⭐)</strong></div><input type="checkbox" {% if cfg.starboard_enabled %}checked{% endif %} data-config-field="starboard_enabled" /></div>
+            <div class="form-grid">
+              <div class="field">
+                <label>Saluran Starboard</label>
+                <select data-config-field="starboard_channel_id">
+                  <option value="">-- Pilih --</option>
+                  {% for ch in channels %}
+                    <option value="{{ ch.id }}" {% if cfg.starboard_channel_id == ch.id %}selected{% endif %}>#{{ ch.name }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="field">
+                <label>Ambang Bintang</label>
+                <input type="number" min="1" max="50" value="{{ cfg.starboard_threshold }}" data-config-field="starboard_threshold" />
+              </div>
+            </div>
+
+            <hr style="border:none;border-top:1px solid var(--border-hairline);margin:16px 0;" />
+            <h4 style="margin:0 0 10px;">Tambah Role Reward</h4>
+            <form id="form-role-reward" style="display:flex;gap:8px;margin-bottom:12px;">
+              <input id="reward-level" type="number" min="1" max="500" placeholder="Lv" style="width:80px;" required />
+              <select id="reward-role-id">
+                {% for r in roles %}
+                  <option value="{{ r.id }}">{{ r.name }}</option>
+                {% endfor %}
+              </select>
+              <button type="submit" class="btn btn-sm btn-primary">Tambah</button>
+            </form>
+            {% for rw in rewards %}
+              <div class="badge" style="margin:2px;">Lv.{{ rw.level }} → {{ rw.role_name or rw.role_id }}</div>
+            {% endfor %}
+
+            <hr style="border:none;border-top:1px solid var(--border-hairline);margin:16px 0;" />
+            <h4 style="margin:0 0 10px;">Tambah Barang Butik Ekonomi</h4>
+            <form id="form-shop-item" style="display:grid;grid-template-columns:1fr 100px auto;gap:8px;">
+              <input id="shop-name" type="text" placeholder="Nama Bingkisan" required />
+              <input id="shop-price" type="number" min="1" placeholder="Harga" required />
+              <button type="submit" class="btn btn-sm btn-primary">Pajang</button>
+              <input id="shop-desc" type="text" placeholder="Deskripsi singkat bingkisan" style="grid-column:1 / -1;" />
+            </form>
+            <div style="margin-top:8px;">
+              {% for it in shop_items %}
+                <div class="badge" style="margin:2px;">{{ it.name }} ({{ it.price }})</div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+              <h3 style="font-size:1.45rem;margin:0;">Custom Commands</h3>
+              <span class="badge">{{ custom_cmds|length }} / {{ "∞" if is_premium else "5" }}</span>
+            </div>
+            <form id="form-custom-cmd" style="margin-bottom:14px;">
+              <div class="field"><label>Trigger (tanpa prefix)</label><input id="cc-trigger" type="text" required placeholder="aturan" /></div>
+              <div class="field"><label>Balasan</label><textarea id="cc-response" rows="2" required placeholder="Selamat datang di {server}..."></textarea></div>
+              <div class="toggle-row"><div><strong>Kirim sebagai Embed</strong></div><input id="cc-embed" type="checkbox" /></div>
+              <button type="submit" class="btn btn-primary btn-sm">Simpan Perintah</button>
+            </form>
+            {% for cmd in custom_cmds %}
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid var(--border-hairline);">
+                <code>{{ cfg.prefix }}{{ cmd.trigger }}</code>
+                <button type="button" class="btn btn-sm btn-danger" data-delete-cmd="{{ cmd.id }}">Hapus</button>
+              </div>
+            {% endfor %}
+          </div>
+
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+              <h3 style="font-size:1.45rem;margin:0;">Notifikasi Sosial (YT / Twitch / Reddit)</h3>
+              <span class="badge">{{ feeds|length }} / {{ "25" if is_premium else "2" }}</span>
+            </div>
+            <form id="form-social-feed" style="margin-bottom:14px;">
+              <div class="form-grid">
+                <div class="field">
+                  <label>Platform</label>
+                  <select id="feed-platform">
+                    <option value="YOUTUBE">YouTube</option>
+                    <option value="TWITCH">Twitch</option>
+                    <option value="REDDIT">Reddit</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Saluran Tujuan</label>
+                  <select id="feed-channel">
+                    {% for ch in channels %}
+                      <option value="{{ ch.id }}">#{{ ch.name }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+              </div>
+              <div class="field"><label>Channel ID / Username / Subreddit</label><input id="feed-target" type="text" required placeholder="UCxxxx atau nama_kanal" /></div>
+              <div class="field"><label>Pesan Kustom (Opsional)</label><input id="feed-message" type="text" placeholder="Tayangan terbaru telah hadir!" /></div>
+              <button type="submit" class="btn btn-primary btn-sm">Tambah Notifikasi</button>
+            </form>
+            {% for fd in feeds %}
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid var(--border-hairline);">
+                <span><strong>{{ fd.platform }}</strong> • <code>{{ fd.target_handle }}</code></span>
+                <button type="button" class="btn btn-sm btn-danger" data-delete-feed="{{ fd.id }}">Hapus</button>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- Floating Unsaved Changes Bar -->
+<div id="unsaved-bar" class="unsaved-bar">
+  <span style="font-size:0.9rem;">Tuan/Nyonya, terdapat perubahan catatan yang belum disimpan.</span>
+  <div style="display:flex;gap:10px;">
+    <button id="btn-discard-config" type="button" class="btn btn-sm">Urungkan</button>
+    <button id="btn-save-config" type="button" class="btn btn-sm btn-primary">Simpan Catatan</button>
+  </div>
+</div>
+{% endblock %}

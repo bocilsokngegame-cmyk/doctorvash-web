@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="container" style="padding:72px 24px 56px;">
+  <div style="display:grid;grid-template-columns:1.1fr 0.9fr;gap:42px;align-items:center;">
+    <div>
+      <span class="badge badge-royal" style="margin-bottom:18px;">⚜️ The Grand Lobby • Noir Concierge</span>
+      <h1 style="font-size:3.5rem;line-height:1.08;margin:0 0 18px;">
+        Tata Kelola Kediaman Discord dengan Ketelitian Kepala Pelayan.
+      </h1>
+      <p style="color:var(--text-silver);font-size:1.05rem;max-width:580px;margin:0 0 28px;">
+        <strong>doctorvash</strong> memadukan kelengkapan ekosistem manajemen server modern—sambutan bergambar kustom,
+        panel lencana mendalam, layanan surat DM resmi, tata tertib otomatis, hingga derajat dan ekonomi—dalam persona puitis yang tenang dan berkelas.
+      </p>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;">
+        {% if session %}
+          <a href="/servers" class="btn btn-primary">Buka Daftar Kediaman →</a>
+        {% else %}
+          <a href="/auth/login" class="btn btn-primary">Masuk ke Meja Resepsionis (Discord)</a>
+        {% endif %}
+        <a href="{{ bot_invite_url }}" target="_blank" rel="noopener" class="btn">Undang Bot ke Server</a>
+        <a href="/redeem" class="btn">🗝️ Tukar Kunci Royal Suite</a>
+      </div>
+      {% if settings.demo_mode and not oauth_configured %}
+      <p style="margin-top:14px;font-size:0.82rem;color:var(--text-silver);">
+        🕯️ <em>Mode Pratinjau Lokal aktif: klik tombol masuk di atas untuk langsung meninjau dashboard monokrom tanpa kredensial OAuth2.</em>
+      </p>
+      {% endif %}
+    </div>
+
+    <div class="card-royal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <span style="font-family:'JetBrains Mono',monospace;font-size:0.78rem;color:var(--text-silver);">PRATINJAU KARTU SAMBUTAN</span>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn btn-sm" onclick="switchLobbyPreview('standard')">Standard</button>
+          <button type="button" class="btn btn-sm btn-primary" onclick="switchLobbyPreview('royal')">⚜️ Royal Suite</button>
+        </div>
+      </div>
+      <img
+        id="lobby-preview-img"
+        src="/api/guilds/demo/preview/welcome.png?force_tier=royal&font=calligraphy&frame_color=%23E5E5E5"
+        alt="Pratinjau Kartu Sambutan doctorvash"
+        style="width:100%;border-radius:8px;border:1px solid var(--border-hairline);display:block;"
+      />
+      <p id="lobby-preview-caption" style="margin:12px 0 0;font-size:0.83rem;color:var(--text-silver);">
+        Menampilkan bingkai ganda Platinum, font Kaligrafi Elegan, dan aksen khusus pemegang kunci Royal Suite.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="container" style="padding:24px 24px 56px;">
+  <h2 style="font-size:2.1rem;margin-bottom:20px;">Enam Pilar Pelayanan Kediaman</h2>
+  <div class="grid-3">
+    <div class="card">
+      <span class="badge">01 • Sambutan</span>
+      <h3 style="font-size:1.4rem;margin:12px 0 8px;">Sambutan &amp; Kartu Kustom</h3>
+      <p style="color:var(--text-silver);font-size:0.9rem;margin:0;">
+        Editor Split-Screen dengan pratinjau langsung Discord Dark Mode, unggah latar kustom, variabel otomatis, serta pilihan font &amp; warna Royal Suite.
+      </p>
+    </div>
+    <div class="card">
+      <span class="badge">02 • Lencana</span>
+      <h3 style="font-size:1.4rem;margin:12px 0 8px;">Panel Role Menyeluruh</h3>
+      <p style="color:var(--text-silver);font-size:0.9rem;margin:0;">
+        Reaction, Button, dan Dropdown Roles dengan mode <em>Normal</em>, <em>Unik</em>, <em>Verifikasi</em>, &amp; <em>Drop</em>, Auto-Role (Tamu vs Bot), serta Sticky Roles.
+      </p>
+    </div>
+    <div class="card">
+      <span class="badge">03 • Surat Pribadi</span>
+      <h3 style="font-size:1.4rem;margin:12px 0 8px;">Layanan DM Concierge</h3>
+      <p style="color:var(--text-silver);font-size:0.9rem;margin:0;">
+        Welcome DM, notifikasi disiplin, dan pengiriman DM resmi atas nama server lewat <code>/dm send</code> atau web panel dengan rate-limiter, audit log, dan opt-out.
+      </p>
+    </div>
+    <div class="card">
+      <span class="badge">04 • Tata Tertib</span>
+      <h3 style="font-size:1.4rem;margin:12px 0 8px;">Moderasi, Auto-Mod &amp; Log</h3>
+      <p style="color:var(--text-silver);font-size:0.9rem;margin:0;">
+        Perintah moderasi lengkap, filter anti-spam/tautan/undangan/kapital/kata terlarang/Regex, eskalasi otomatis, serta catatan audit 6 saluran.
+      </p>
+    </div>
+    <div class="card">
+      <span class="badge">05 • Kehormatan</span>
+      <h3 style="font-size:1.4rem;margin:12px 0 8px;">Leveling, Ekonomi &amp; Sosial</h3>
+      <p style="color:var(--text-silver);font-size:0.9rem;margin:0;">
+        XP teks dan ruang suara, Rank Card PNG kustom, Role Rewards, ekonomi <em>Koin Vash</em>, toko kediaman, reputasi, pernikahan virtual, hingga minigames.
+      </p>
+    </div>
+    <div class="card">
+      <span class="badge">06 • Utilitas</span>
+      <h3 style="font-size:1.4rem;margin:12px 0 8px;">Starboard &amp; Notifikasi Sosial</h3>
+      <p style="color:var(--text-silver);font-size:0.9rem;margin:0;">
+        Custom commands <code>!trigger</code>, AFK, pengingat, pemungutan suara, embed builder, Starboard, dan siaran otomatis YouTube, Twitch, serta Reddit.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="container" style="padding:12px 24px 64px;">
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:18px;">
+      <div>
+        <h2 style="font-size:2rem;margin:0;">Standard vs. ⚜️ Royal Suite</h2>
+        <p style="color:var(--text-silver);margin:4px 0 0;font-size:0.9rem;">
+          Aktivasi otomatis seketika di website menggunakan Kunci Emas sekali pakai.
+        </p>
+      </div>
+      <a href="/redeem" class="btn btn-primary">Portal Penukaran Kunci →</a>
+    </div>
+    <table class="noir-table">
+      <thead>
+        <tr>
+          <th>Modul / Fitur</th>
+          <th>Standard (Gratis)</th>
+          <th>⚜️ Royal Suite (Premium)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Welcome &amp; Goodbye Image</strong></td>
+          <td>Latar standar / 1 custom BG</td>
+          <td>Custom BG penuh + <strong>Pilihan Font Kustom</strong> + <strong>Aksen Warna Pesan &amp; Bingkai</strong></td>
+        </tr>
+        <tr>
+          <td><strong>Reaction / Button / Dropdown Roles</strong></td>
+          <td>Maksimal 5 panel (10 role/panel)</td>
+          <td>Tanpa batas + Mode Eksklusif (Unik &amp; Drop)</td>
+        </tr>
+        <tr>
+          <td><strong>DM Concierge</strong></td>
+          <td>Welcome DM teks dasar</td>
+          <td>Welcome DM ber-embed + Custom Concierge DM + Template pesan</td>
+        </tr>
+        <tr>
+          <td><strong>Leveling &amp; Rank Card</strong></td>
+          <td>Tema kartu monokrom standar</td>
+          <td>Kustomisasi font, aksen warna, latar belakang &amp; pengganda XP</td>
+        </tr>
+        <tr>
+          <td><strong>Auto-Mod &amp; Logging</strong></td>
+          <td>Filter dasar &amp; log esensial</td>
+          <td>Filter Regex lanjutan, log menyeluruh, proteksi <em>anti-raid</em></td>
+        </tr>
+        <tr>
+          <td><strong>Custom Commands &amp; Notifikasi Sosial</strong></td>
+          <td>Maks 5 perintah • Maks 2 kanal sosial</td>
+          <td>Perintah tanpa batas • Maksimal 25 kanal sosial</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<script>
+function switchLobbyPreview(mode) {
+  const img = document.getElementById("lobby-preview-img");
+  const cap = document.getElementById("lobby-preview-caption");
+  if (!img) return;
+  if (mode === "royal") {
+    img.src = "/api/guilds/demo/preview/welcome.png?force_tier=royal&font=calligraphy&frame_color=%23E5E5E5&_t=" + Date.now();
+    cap.textContent = "Menampilkan bingkai ganda Platinum, font Kaligrafi Elegan, dan aksen khusus pemegang kunci Royal Suite.";
+  } else {
+    img.src = "/api/guilds/demo/preview/welcome.png?force_tier=standard&font=serif&_t=" + Date.now();
+    cap.textContent = "Tema Noir Monokrom Standard dengan tipografi serif klasik dan bingkai hairline tunggal.";
+  }
+}
+</script>
+{% endblock %}

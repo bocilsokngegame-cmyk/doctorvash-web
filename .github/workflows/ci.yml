@@ -1,0 +1,22 @@
+name: CI (doctorvash-web)
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Set up Python 3.12 & sync dependencies
+        run: uv sync --extra dev
+      - name: Lint with ruff
+        run: uv run ruff check .
+      - name: Run pytest suite
+        env:
+          SESSION_SECRET: ${{ secrets.SESSION_SECRET || 'ci-fallback-noir-secret-key' }}
+        run: uv run pytest -v

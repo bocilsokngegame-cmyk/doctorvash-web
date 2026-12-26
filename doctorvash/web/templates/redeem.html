@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="container" style="padding:64px 24px 80px;max-width:740px;">
+  <div class="card-royal" style="padding:36px;">
+    <div style="text-align:center;margin-bottom:28px;">
+      <span class="badge badge-royal" style="margin-bottom:12px;">⚜️ VIP Access • Penukaran Kunci</span>
+      <h1 style="font-size:2.6rem;margin:0 0 8px;">Aktifkan Royal Suite</h1>
+      <p style="color:var(--text-silver);margin:0;">
+        Putar Kunci Emas sekali pakai untuk membuka seluruh keistimewaan artistik dan kapasitas tak terbatas bagi kediaman Anda.
+      </p>
+    </div>
+
+    {% if not session %}
+      <div style="text-align:center;padding:20px;border:1px solid var(--border-hairline);border-radius:8px;margin-bottom:22px;">
+        <p style="color:var(--text-silver);margin:0 0 14px;">
+          Silakan masuk terlebih dahulu dengan akun Discord Anda untuk memilih server tujuan.
+        </p>
+        <a href="/auth/login" class="btn btn-primary">Masuk ke Meja Resepsionis (Discord)</a>
+      </div>
+    {% else %}
+      <form id="form-redeem">
+        <div class="field">
+          <label for="redeem-guild">Pilih Kediaman Tujuan</label>
+          <select id="redeem-guild" required>
+            {% for g in manageable_guilds %}
+              <option value="{{ g.id }}">{{ g.name }} ({{ g.id }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label for="redeem-code">Kode Kunci Emas</label>
+          <input
+            id="redeem-code"
+            type="text"
+            class="mono-input"
+            required
+            placeholder="VASH-XXXX-XXXX-XXXX"
+            style="font-size:1.15rem;letter-spacing:0.1em;text-transform:uppercase;text-align:center;"
+          />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;padding:13px;font-size:0.95rem;">
+          🗝️ Aktifkan Royal Suite
+        </button>
+      </form>
+      <div id="redeem-result" style="display:none;margin-top:18px;padding:14px 16px;border-radius:8px;border:1px solid var(--accent-platinum);"></div>
+    {% endif %}
+
+    <hr style="border:none;border-top:1px solid var(--border-hairline);margin:28px 0;" />
+
+    <div>
+      <h3 style="font-size:1.35rem;margin:0 0 10px;">Cara Memperoleh Kode Redeem</h3>
+      <ol style="color:var(--text-silver);font-size:0.9rem;padding-left:20px;margin:0 0 18px;">
+        <li>Hubungi Pemilik melalui Discord Support Server atau DM langsung untuk memilih paket durasi (<strong>1 Bulan</strong>, <strong>3 Bulan</strong>, <strong>1 Tahun</strong>, atau <strong>Lifetime</strong>).</li>
+        <li>Setelah transaksi diselesaikan, Owner akan menerbitkan kode unik <code>VASH-XXXX-XXXX-XXXX</code>.</li>
+        <li>Masukkan kode pada formulir di atas—status <strong>Royal Suite</strong> aktif seketika di server dan bot.</li>
+      </ol>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;">
+        <a href="{{ settings.support_server_url }}" target="_blank" rel="noopener" class="btn btn-sm">Server Discord Support</a>
+        <a href="{{ settings.owner_contact_url }}" target="_blank" rel="noopener" class="btn btn-sm">Hubungi DM Owner</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+const redeemForm = document.getElementById("form-redeem");
+if (redeemForm) {
+  redeemForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const box = document.getElementById("redeem-result");
+    const guildId = document.getElementById("redeem-guild").value;
+    const code = document.getElementById("redeem-code").value;
+    box.style.display = "block";
+    box.textContent = "Memutar Kunci Emas di balik tirai...";
+    try {
+      const res = await fetch("/api/redeem", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ guild_id: guildId, code: code }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        box.style.borderColor = "#8A4A4A";
+        box.textContent = data.detail || "Penukaran kode gagal.";
+        return;
+      }
+      box.style.borderColor = "#E5E5E5";
+      box.innerHTML = `<strong>${data.message}</strong><br><span style="color:#8E8E93;font-size:0.85rem;">Paket: ${data.package_label}</span>`;
+    } catch (err) {
+      box.style.borderColor = "#8A4A4A";
+      box.textContent = "Mohon maaf, terjadi kekeliruan kecil di balik tirai.";
+    }
+  });
+}
+</script>
+{% endblock %}

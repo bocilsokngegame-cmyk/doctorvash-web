@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="container" style="padding:48px 24px 80px;">
+  <span class="badge badge-royal" style="margin-bottom:10px;">Khusus Pemilik Utama • Brankas Kunci Emas</span>
+  <h1 style="font-size:2.4rem;margin:0 0 22px;">Panel Penerbitan Kode Royal Suite</h1>
+
+  <div class="grid-2" style="margin-bottom:24px;">
+    <div class="card">
+      <h3 style="font-size:1.5rem;margin:0 0 14px;">Terbitkan Kunci Sekali Pakai</h3>
+      <form id="form-genkey">
+        <div class="field">
+          <label for="gen-days">Durasi Paket</label>
+          <select id="gen-days">
+            <option value="30">1 Bulan (30 Hari)</option>
+            <option value="90">3 Bulan (90 Hari)</option>
+            <option value="365">1 Tahun (365 Hari)</option>
+            <option value="0">Lifetime (Abadi)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="gen-note">Catatan Pembeli (Opsional)</label>
+          <input id="gen-note" type="text" placeholder="Nama pembeli / referensi DM" />
+        </div>
+        <button type="submit" class="btn btn-primary">🗝️ Terbitkan Kode Baru</button>
+      </form>
+      <div id="genkey-output" style="display:none;margin-top:16px;padding:14px;border:1px solid var(--accent-platinum);border-radius:8px;"></div>
+    </div>
+
+    <div class="card">
+      <h3 style="font-size:1.5rem;margin:0 0 14px;">Kediaman Royal Suite Aktif</h3>
+      {% if not prem_guilds %}
+        <p style="color:var(--text-silver);">Belum ada kediaman berstatus Royal Suite.</p>
+      {% else %}
+        {% for pg in prem_guilds %}
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border-hairline);">
+            <div>
+              <strong>{{ pg.name or pg.id }}</strong>
+              <div class="font-mono" style="font-size:0.75rem;color:var(--text-silver);">{{ pg.id }} • {{ pg.premium_tier }}</div>
+            </div>
+            <button type="button" class="btn btn-sm btn-danger" onclick="revokeGuild('{{ pg.id }}')">Cabut</button>
+          </div>
+        {% endfor %}
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="font-size:1.5rem;margin:0 0 14px;">Riwayat Kunci Emas (Terenkripsi SHA-256)</h3>
+    <table class="noir-table">
+      <thead>
+        <tr>
+          <th>Petunjuk Kode</th>
+          <th>Paket</th>
+          <th>Status</th>
+          <th>Server Penukar</th>
+          <th>Catatan</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for k in keys %}
+          <tr>
+            <td class="font-mono">{{ k.code_hint }}</td>
+            <td>{{ k.package_label }}</td>
+            <td><span class="badge">{{ k.status }}</span></td>
+            <td class="font-mono">{{ k.redeemed_guild_id or "-" }}</td>
+            <td>{{ k.note or "-" }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<script>
+const genForm = document.getElementById("form-genkey");
+if (genForm) {
+  genForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const days = Number(document.getElementById("gen-days").value);
+    const note = document.getElementById("gen-note").value;
+    const out = document.getElementById("genkey-output");
+    const res = await fetch("/api/admin/keys", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ duration_days: days, note: note }),
+    });
+    const data = await res.json();
+    out.style.display = "block";
+    if (!res.ok) {
+      out.textContent = data.detail || "Gagal menerbitkan kode.";
+      return;
+    }
+    out.innerHTML = `<div style="color:#8E8E93;font-size:0.8rem;">Salin &amp; serahkan kode ini kepada pembeli (sekali pakai):</div><div class="font-mono" style="font-size:1.25rem;margin-top:6px;">${data.code}</div>`;
+  });
+}
+
+async function revokeGuild(guildId) {
+  const res = await fetch("/api/admin/keys/revoke", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ guild_id: guildId }),
+  });
+  if (res.ok) window.location.reload();
+}
+</script>
+{% endblock %}

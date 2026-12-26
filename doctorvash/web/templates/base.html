@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ page_title or "doctorvash" }} — Noir Concierge</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/noir.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div style="display:flex;align-items:center;gap:14px;">
+        <a href="/" class="brand-mark">
+          <span>doctorvash</span>
+        </a>
+        <span class="brand-sub">Noir Concierge</span>
+      </div>
+
+      <nav class="nav-links">
+        <a href="/" class="{% if request.url.path == '/' %}active{% endif %}">Lobby</a>
+        <a href="/servers" class="{% if request.url.path == '/servers' %}active{% endif %}">Kediaman</a>
+        <a href="/redeem" class="{% if request.url.path == '/redeem' %}active{% endif %}">⚜️ Royal Suite</a>
+        {% if is_owner %}
+          <a href="/admin/keys" class="{% if request.url.path == '/admin/keys' %}active{% endif %}">🗝️ Brankas Kunci</a>
+        {% endif %}
+      </nav>
+
+      <div style="display:flex;align-items:center;gap:10px;">
+        <a href="{{ bot_invite_url }}" target="_blank" rel="noopener" class="btn btn-sm">Undang Bot</a>
+        {% if session %}
+          <span class="badge">{{ session.username }}</span>
+          <a href="/auth/logout" class="btn btn-sm">Keluar</a>
+        {% else %}
+          <a href="/auth/login" class="btn btn-primary btn-sm">Masuk ke Meja Resepsionis (Discord)</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer style="border-top:1px solid var(--border-hairline);padding:28px 0;margin-top:60px;color:var(--text-silver);font-size:0.84rem;">
+    <div class="container" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+      <span>🕯️ <strong>doctorvash</strong> — Pelayan Kepala &amp; Ekosistem Manajemen Komunitas Discord.</span>
+      <span class="font-mono" style="font-size:0.75rem;">NOIR EDITORIAL MONOCHROME SYSTEM</span>
+    </div>
+  </footer>
+
+  <div id="vash-toast" class="toast"></div>
+  <script src="/static/js/dashboard.js"></script>
+</body>
+</html>
