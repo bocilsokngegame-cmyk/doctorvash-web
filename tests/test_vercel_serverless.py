@@ -56,6 +56,11 @@ async def test_vercel_api_index_entrypoint(monkeypatch, tmp_path: Path):
 
     transport = httpx.ASGITransport(app=api_mod.app)
     async with httpx.AsyncClient(transport=transport, base_url="http://vercel.test") as client:
+        card = await client.get("/api/guilds/demo/preview/welcome.png?force_tier=royal")
+        assert card.status_code == 200
+        assert card.headers["content-type"].startswith("image/png")
+        assert card.content.startswith(b"\x89PNG\r\n\x1a\n")
+
         health = await client.get("/api/health")
         assert health.status_code == 200
         assert health.json()["ok"] is True

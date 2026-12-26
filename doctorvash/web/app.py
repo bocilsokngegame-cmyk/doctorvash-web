@@ -36,6 +36,13 @@ def create_web_app(
         version="1.0.0",
         lifespan=lifespan,
     )
+
+    @app.middleware("http")
+    async def _ensure_serverless_db_ready(request, call_next):
+        if not db._initialized:
+            await db.init_db(seed_demo=settings.demo_mode)
+        return await call_next(request)
+
     settings.ensure_dirs()
 
     app.state.settings = settings
